@@ -1,0 +1,43 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak proyek dari zip (kalau yang diunggah berupa zip)
+        run: | if [ ! -f settings.gradle.kts ]; then z=$(ls ./*.zip 2>/dev/null | head -n 1) if [ -z "$z" ]; then echo "Tidak ada proyek maupun file zip di repo ini" exit 1 fi unzip -oq "$z" fi ls -la 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Ganti nama APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk COCFarm.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COCFarm-APK
+          path: COCFarm.apk
+
+      - name: Rilis APK (unduh langsung dari tab Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: COC Farm build ${{ github.run_number }}
+          files: COCFarm.apk
