@@ -14,7 +14,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Ekstrak proyek dari zip (kalau yang diunggah berupa zip)
-        run: | if [ ! -f settings.gradle.kts ]; then z=$(ls ./*.zip 2>/dev/null | head -n 1) if [ -z "$z" ]; then echo "Tidak ada proyek maupun file zip di repo ini" exit 1 fi unzip -oq "$z" fi ls -la 
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            z=$(ls ./*.zip 2>/dev/null | head -n 1)
+            if [ -z "$z" ]; then
+              echo "Tidak ada proyek maupun file zip di repo ini"
+              exit 1
+            fi
+            unzip -oq "$z"
+          fi
+          ls -la
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -41,3 +51,4 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: COC Farm build ${{ github.run_number }}
           files: COCFarm.apk
+          
